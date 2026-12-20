@@ -16,7 +16,7 @@ These reports get priority over feature requests.
 
 ## What this repo is not
 
-Not a penetration test, not an audit, and not a guarantee. Its 22 checks
+Not a penetration test, not an audit, and not a guarantee. Its 36 checks
 align with established professional standards such as the OWASP Top 10 and
 OWASP ASVS, and cover the common holes AI builders repeatedly leave. If you
 handle payments at scale or sensitive personal data, get a professional

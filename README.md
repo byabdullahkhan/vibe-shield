@@ -78,6 +78,21 @@ None of this needs a "hacker". It needs a curious visitor and five minutes.
 | 21 | Weak account protection — guessing & reset abuse | MFA/passkeys, breach checks, safe recovery | [docs/21-auth-hardening.md](docs/21-auth-hardening.md) |
 | 22 | No alarms or recovery — breach found too late | Audit logs, alerts, tested backups, runbook | [docs/22-logging-monitoring-backups.md](docs/22-logging-monitoring-backups.md) |
 
+| 23 | Injection beyond SQL — NoSQL operators, shell, eval, templates | Types enforced, no user text as instructions | [docs/23-injection-beyond-sql.md](docs/23-injection-beyond-sql.md) |
+| 24 | Path traversal, XXE, unsafe deserialization | Paths confined, entities off, JSON only | [docs/24-path-traversal-parsers.md](docs/24-path-traversal-parsers.md) |
+| 25 | Mass assignment & data exposure — extra fields in, secrets out | Allowlisted fields in and out | [docs/25-mass-assignment-data-exposure.md](docs/25-mass-assignment-data-exposure.md) |
+| 26 | Business-logic abuse & race conditions | Server-side amounts, atomic one-time benefits | [docs/26-business-logic-race-conditions.md](docs/26-business-logic-race-conditions.md) |
+| 27 | Payment tampering — pay $0.01, get premium | Server totals, verified confirmation, idempotency | [docs/27-payment-security.md](docs/27-payment-security.md) |
+| 28 | API & GraphQL abuse — dumps, nested queries, old versions | Pagination caps, depth limits, retired versions | [docs/28-api-graphql-abuse.md](docs/28-api-graphql-abuse.md) |
+| 29 | Account takeover seams & OAuth mistakes | Fixed-origin resets, exact redirects, no enumeration | [docs/29-account-takeover-oauth.md](docs/29-account-takeover-oauth.md) |
+| 30 | Clickjacking & rogue third-party scripts | Frame protection, minimized pinned scripts | [docs/30-clickjacking-third-party-scripts.md](docs/30-clickjacking-third-party-scripts.md) |
+| 31 | Email spoofing & subdomain takeover | SPF/DKIM/DMARC, dangling DNS removed | [docs/31-email-dns-security.md](docs/31-email-dns-security.md) |
+| 32 | Cache poisoning, prototype pollution, ReDoS | Private responses uncached, keys rejected, bounded regex | [docs/32-cache-runtime-abuse.md](docs/32-cache-runtime-abuse.md) |
+| 33 | Weak admin panel & bot abuse | MFA admin, audit log, honeypots and quotas | [docs/33-admin-panel-bot-abuse.md](docs/33-admin-panel-bot-abuse.md) |
+| 34 | Privacy over-collection & undeletable data | Minimum data, real deletion and export | [docs/34-privacy-data-protection.md](docs/34-privacy-data-protection.md) |
+| 35 | Secrets in git history & shipped app keys | History scanned, leaked keys rotated, no client secrets | [docs/35-git-history-client-secrets.md](docs/35-git-history-client-secrets.md) |
+| 36 | AI features — prompt injection & cost abuse | Scoped tools, sanitized output, budget limits | [docs/36-ai-feature-security.md](docs/36-ai-feature-security.md) |
+
 Every guide follows the same shape: **what it is → how an attacker uses it → how to check if you have it → the exact fix → how to verify**, with before/after code.
 
 ## Before / after
@@ -118,10 +133,10 @@ The instructions forbid breaking features, require one fix at a time with verifi
 Yes, MIT licensed. Use it on personal and commercial projects.
 
 **My site has no database / no login. Still useful?**
-Yes — sections that don't apply are marked N/A and skipped. The secrets, debug-route, error, and HTTPS/security-header checks apply to almost every site.
+Yes — and this is built in, not an afterthought. Not every website has all 36 things: one has payments, another doesn't; one has login, another doesn't. The AI first inventories what your site actually has (login? payments? uploads? database? AI features?), runs only the checks that apply, and marks the rest N/A with a reason — it never stops, never errors, and never invents a feature to complete a check. Everything your site *does* have gets secured, and the final report states how many checks applied and how many were N/A. Even a small site benefits: the secrets, debug-route, error, header, and third-party-script checks apply to almost every website.
 
 **Is this a guarantee my site is secure?**
-No, and be suspicious of anything that promises that. These 22 checks align with established professional standards (OWASP Top 10 / ASVS) and fix the known holes AI builders repeatedly leave, but no checklist makes a site unhackable. For payments at scale or sensitive data, get a professional review too.
+No, and be suspicious of anything that promises that. These 36 checks align with established professional standards (OWASP Top 10 / ASVS) and fix the known holes AI builders repeatedly leave, but no checklist makes a site unhackable. For payments at scale or sensitive data, get a professional review too.
 
 ## Sister repo
 

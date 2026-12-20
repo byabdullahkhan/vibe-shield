@@ -1,5 +1,27 @@
 # Changelog
 
+## v1.2.0 — 2026-12-20
+
+Full known-attack-catalogue expansion: 22 → 36 checks, still OWASP-aligned
+and still no claim of being unhackable — the aim is covering the known ways
+attackers break into websites, with honest framing.
+
+- New guides 23–36: injection beyond SQL (NoSQL/command/code/templates),
+  path traversal/XXE/deserialization, mass assignment & excessive data
+  exposure, business-logic abuse & race conditions, payment security,
+  API/GraphQL abuse, account-takeover extras & OAuth, clickjacking &
+  third-party scripts, email/DNS security (SPF/DKIM/DMARC, subdomain
+  takeover), cache poisoning/prototype pollution/ReDoS, admin-panel &
+  bot abuse, privacy basics, git-history & client-app secrets, and AI
+  feature security (prompt injection, unsafe output, cost abuse).
+- Applicability rule made explicit and prominent: recon inventories what
+  the site actually has (login? payments? uploads? database? AI?), only
+  applicable checks run, the rest are marked N/A with reasons, work never
+  stops, and no feature is invented to complete a check. The report now
+  states applied vs N/A counts out of 36.
+- `AGENT-INSTRUCTIONS.md`, `CHECKLIST.md`, `README.md`, banner,
+  `CONTRIBUTING.md`, and `SECURITY.md` updated consistently to 36 checks.
+
 ## v1.1.0 — 2026-12-20
 
 Professional-hardening expansion: 15 → 22 checks, aligned with established

@@ -20,6 +20,18 @@ Find and fix the security holes that AI builders commonly leave in websites and 
 7. **No server? Don't fake one, and don't delete the feature.** Many vibe-coded projects (Lovable/Bolt/Vite single-page apps) have no backend of their own. Secrets, webhooks, and rate limits then belong in a serverless function (Supabase Edge Functions, Vercel/Netlify functions, Firebase Cloud Functions). If the project has no such option set up, mark the item ⚠️ Needs user action with the exact setup step — never leave a secret in the browser because moving it was inconvenient, and never silently remove the feature that used it.
 8. **Explain like the user is smart but new.** No jargon without a one-line translation. "RLS (the rule that says who can read each row)" — that style.
 
+## Applicability — run only what applies, never stop
+
+Not every website has every feature. One has payments, another doesn't. One has login, another doesn't. That must never stop the work.
+
+1. **Recon first decides applicability.** In Step 0, inventory what the site actually has: login/accounts? payments? file uploads? a database? user-generated content? an API/GraphQL? OAuth/social login? email sending / custom domain? admin panel? AI features? a shipped mobile/desktop client?
+2. **Run only the checks that apply** to features that exist. A site with no login skips the login checks; a site with no payments skips the payment checks; a site with no uploads skips the upload checks — and so on for all 36.
+3. **Mark the rest ⏭️ Not applicable and move on.** Never error, never stall, and never invent or build a feature just to complete a check. A missing feature is not a finding.
+4. **Everything that does exist gets secured.** Skipping what is absent is correct; skipping what is present is not. When unsure whether a feature exists, check the code/routes/config before marking N/A.
+5. **Report the split clearly:** how many of the 36 checks applied, how many were N/A, and why each N/A does not apply to this site (see Report format).
+
+Each guide in `docs/` ends with a **Skip if** line stating exactly when it does not apply.
+
 ## Step 0 — Recon (read-only)
 
 Before changing anything, map the project:
@@ -27,10 +39,11 @@ Before changing anything, map the project:
 - Stack: framework (Next.js / Vite+React / other), backend (Supabase / Firebase / custom API / none), auth provider, payment provider, file storage, hosting.
 - List every route/page, every API endpoint, every database table/collection, every storage bucket.
 - Map the extra attack surfaces: user content/rich text, cookie-authenticated writes, file uploads, server-side URL fetching, redirects, dependencies/lockfile, auth recovery, logs/alerts/backups.
+- Feature inventory for applicability: login/accounts, payments, uploads, database, user-generated content, API/GraphQL and old API versions, OAuth/social login, email sending/custom domain/DNS, admin panel, third-party scripts, CDN/cache, AI features, shipped mobile/desktop clients, git history exposure. Record present/absent for each — this decides which of the 36 checks run and which are N/A.
 - Find where secrets live: `.env*` files, hardcoded strings, frontend env vars (`NEXT_PUBLIC_*`, `VITE_*`).
-- Produce a short internal list of which of the 22 checks below apply. Skip checks that genuinely don't apply (e.g. no webhooks → skip §10) and say so in the report.
+- Produce a short internal list of which of the 36 checks below apply. Skip checks that genuinely don't apply (e.g. no webhooks → skip §10) and say so in the report.
 
-## The 22 checks — in this order
+## The 36 checks — in this order
 
 Fix in this order: critical data exposure first, professional hardening last. For each: **check → fix → verify**.
 
@@ -142,6 +155,50 @@ Guide: `docs/21-auth-hardening.md`.
 - Audit-log sensitive actions without secrets, alert on auth/error/export anomalies and downtime, keep encrypted automated backups, test restores, and document fast session/key revocation.
 Guide: `docs/22-logging-monitoring-backups.md`.
 
+### 23. Injection beyond SQL (NoSQL, command, code, templates)
+- Type-validate before queries so operator objects (`{"$ne": null}`) cannot reach NoSQL queries; build queries from explicit fields, never spread user input.
+- No shell commands with user input (argument arrays, no shell, allowlists); never `eval` user input or render user text as a template. Guide: `docs/23-injection-beyond-sql.md`.
+
+### 24. Path traversal, file inclusion, XXE, unsafe deserialization
+- User input is never a path: map IDs to stored names server-side, resolve and confine paths to the intended directory, guard archive extraction against zip-slip.
+- Disable XML external entities; never deserialize untrusted data with native serializers — validated JSON only. Guide: `docs/24-path-traversal-parsers.md`.
+
+### 25. Mass assignment & excessive data exposure
+- Allowlist writable fields per endpoint (drop `role`/`balance`/`ownerId` extras) and allowlist readable fields per response — never return password hashes, tokens, or other users' private fields. Guide: `docs/25-mass-assignment-data-exposure.md`.
+
+### 26. Business-logic abuse & race conditions
+- Server computes prices/discounts/eligibility; ranges validated; one-time benefits made atomic (unique constraints, transactions, conditional updates); workflow state enforced server-side; idempotency on money/benefit operations. Guide: `docs/26-business-logic-race-conditions.md`.
+
+### 27. Payment security
+- Totals computed server-side; entitlements granted only on verified webhook/provider confirmation, never the browser redirect; card data never touches your server/logs; idempotency + unique payment IDs; refunds capped and audit-logged. Guide: `docs/27-payment-security.md`.
+
+### 28. API & GraphQL abuse
+- Pagination with server-enforced maximums; GraphQL introspection off in production, depth/complexity limits; old API versions retired or equally locked; expensive endpoints rate-limited. Guide: `docs/28-api-graphql-abuse.md`.
+
+### 29. Account takeover extras & OAuth
+- Credential-stuffing defenses (breach screening, MFA, bot controls); session rotation on login; reset links built from a fixed origin (never `Host` header); tokens out of URLs/logs; OAuth exact redirect allowlist, `state`/PKCE verified, safe account linking; no enumeration in responses or timing. Guide: `docs/29-account-takeover-oauth.md`.
+
+### 30. Clickjacking & third-party scripts
+- `frame-ancestors`/`X-Frame-Options` on every page unless embedding is a feature; minimize third-party scripts (especially auth/checkout), pin versions with SRI where supported, CSP allowlist matches reality, MFA on tag-manager accounts. Guide: `docs/30-clickjacking-third-party-scripts.md`.
+
+### 31. Email & DNS security
+- SPF, DKIM, and DMARC (moving to quarantine/reject) so mail cannot be spoofed as the domain; remove dangling DNS records to prevent subdomain takeover; registrar MFA + transfer lock. DNS record changes are usually ⚠️ Needs user action — name the exact records. Guide: `docs/31-email-dns-security.md`.
+
+### 32. Cache poisoning, prototype pollution & ReDoS
+- Authenticated/personalized responses `private, no-store`; never cache by extension alone; reject `__proto__`/`constructor` keys before merging user JSON; bound input before regex validation and avoid nested-quantifier patterns. Guide: `docs/32-cache-runtime-abuse.md`.
+
+### 33. Admin panel hardening & bot abuse
+- Admin: MFA/passkeys required, least-privilege roles, re-auth for destructive actions, IP allowlist where practical, full audit log. Bots: rate limits plus honeypots/challenges after suspicious signals, verification before value, quotas on expensive actions. Guide: `docs/33-admin-panel-bot-abuse.md`.
+
+### 34. Privacy & data protection basics
+- Collect the minimum; real account deletion and data export; retention limits; personal data out of URLs/logs/analytics; cookie consent where required; privacy policy matches behavior. Guide: `docs/34-privacy-data-protection.md`.
+
+### 35. Secrets in git history & client app keys
+- Scan full git history with a secret scanner; rotate anything ever committed or shipped — history rewriting does not un-leak copies. No private keys in mobile/desktop clients; per-user tokens and restricted public keys only; enable secret scanning/push protection. Guide: `docs/35-git-history-client-secrets.md`.
+
+### 36. AI feature security
+- Prompt injection (direct and indirect) cannot reach system instructions, other users' data, or unauthorized tool actions; model output sanitized like user content; tools scoped to the authenticated user; per-user rate/token limits and provider budget caps against cost abuse. Guide: `docs/36-ai-feature-security.md`.
+
 ## Final verification pass
 
 1. Build/typecheck passes. App boots.
@@ -149,7 +206,8 @@ Guide: `docs/22-logging-monitoring-backups.md`.
 3. Re-run the two-user test: user B cannot see or change user A's data by URL, API, or direct database query. Create two throwaway test accounts if needed; if you cannot create accounts (e.g. email verification blocks you), ask the user for two test logins and mark the item ⚠️ until they provide them — do not claim ✅ on code inspection alone for this one.
 4. Logged-out test: private pages/APIs refuse; public pages still work.
 5. Grep the shipped frontend bundle / repo for secret patterns one last time.
-6. Attack-surface spot checks: stored/reflected XSS payloads do not execute; cross-site cookie-auth writes fail; malicious/oversized uploads are rejected or inert; private/metadata URLs and external redirects are refused; dependency audit is clean or exceptions are documented; reset tokens cannot be reused; a test alert fires and the latest backup restore has been tested or is explicitly ⚠️.
+6. Applicability recount: applied + N/A = 36, each N/A has a one-line reason tied to an absent feature.
+7. Attack-surface spot checks: stored/reflected XSS payloads do not execute; cross-site cookie-auth writes fail; malicious/oversized uploads are rejected or inert; private/metadata URLs and external redirects are refused; dependency audit is clean or exceptions are documented; reset tokens cannot be reused; a test alert fires and the latest backup restore has been tested or is explicitly ⚠️. Extended catalogue: NoSQL operator objects, shell metacharacters, and template payloads are inert; `../` traversal and XXE fail; extra fields on updates are ignored and responses leak no hashes/tokens; parallel duplicate benefit requests apply once; tampered checkout amounts charge the server price; oversized pages/GraphQL depth are capped; forged-Host reset links still use the real domain; pages refuse framing; spoofed email fails authentication; private pages are never served from shared cache; `__proto__` payloads do not pollute; non-admins are refused by admin routes; deleted test-account data is gone; history secret scan is clean or findings rotated; prompt injection and AI-output script payloads are harmless and AI endpoints rate-limit.
 
 ## Completion gate — you may not stop halfway
 
@@ -167,6 +225,9 @@ If any line is in none of these states, you are not done — go back and finish 
 ```text
 🛡️ Vibe Shield report
 
+Checks: X of 36 applied to your site, Y not applicable
+(no login / no payments / no uploads — whatever does not exist).
+
 Fixed:
 - [plain-language item] — what was wrong, what I changed. (one line each)
 
@@ -177,8 +238,8 @@ Needs your action:
 Checked and already safe:
 - [items]
 
-Not applicable to your site:
-- [items]
+Not applicable to your site (Y of 36):
+- [item] — [why: the feature does not exist on this site]
 
 Your features work the same; the doors behind them are now locked.
 (The only things removed, if any, are listed under Fixed — e.g. debug

@@ -65,6 +65,47 @@ Tick each box only after you've *verified* it, not just changed code. Written fo
 - [ ] Encrypted automated backups exist and a restore has been tested
 - [ ] Incident runbook says how to revoke sessions/keys and rotate secrets fast
 
+## Injection, files & data shaping
+- [ ] NoSQL queries type-checked; operator objects (`{"$ne": null}`) cannot log anyone in
+- [ ] No shell command, `eval`, or template ever receives user input as instructions
+- [ ] User input is never used as a file path; `../` traversal and zip-slip fail
+- [ ] XML parsers have external entities disabled (XXE); no unsafe deserialization of user data
+- [ ] Updates allowlist writable fields — extra `role`/`balance`/`ownerId` fields are ignored
+- [ ] API responses allowlist readable fields — no password hashes, tokens, or others' private data
+
+## Money, logic & APIs
+- [ ] Prices/totals/discounts computed on the server; negative or tampered amounts refused
+- [ ] One-time benefits are atomic — parallel duplicate requests redeem/spend exactly once
+- [ ] Workflow steps cannot be skipped or replayed (no ship-before-pay, no double refund)
+- [ ] Entitlements granted only on verified payment confirmation, never the browser redirect
+- [ ] Card data never touches your server or logs; refunds capped at amount paid
+- [ ] Lists paginated with a server maximum; GraphQL introspection off in production, depth/complexity limited
+- [ ] Old API versions retired or locked to the same standard as current ones
+
+## Accounts, browser & domain
+- [ ] Session ID rotates on login; reset links built from a fixed domain, never the `Host` header
+- [ ] OAuth redirect URIs exact-match allowlisted; `state`/PKCE verified; safe account linking
+- [ ] Login/signup/reset responses reveal nothing about whether an account exists
+- [ ] Pages refuse framing (`frame-ancestors`/`X-Frame-Options`) unless embedding is a feature
+- [ ] Third-party scripts minimized, pinned/SRI where supported, off auth/checkout pages where possible
+- [ ] SPF + DKIM + DMARC published and enforced; spoofed mail from your domain fails
+- [ ] No dangling DNS records; every subdomain points at a resource you still control
+
+## Cache, runtime, admin & bots
+- [ ] Private pages are `private, no-store` and never served from shared cache
+- [ ] `__proto__` payloads cannot pollute objects; regex validation is length-bounded (no ReDoS)
+- [ ] Admin panel: MFA required, least-privilege roles, re-auth for destructive actions, audit-logged
+- [ ] Bots meet rate limits, honeypots/challenges, and verification before value is granted
+
+## Privacy, history & AI
+- [ ] Only needed personal data collected; account deletion really deletes; data export works
+- [ ] Personal data kept out of URLs, logs, and analytics; cookie consent honored where required
+- [ ] Full git history scanned for secrets; anything ever committed has been rotated
+- [ ] No private keys inside shipped mobile/desktop apps; public keys restricted by app/scope
+- [ ] AI features: prompt injection cannot reach system instructions, others' data, or tool actions
+- [ ] AI output sanitized like user content; AI endpoints rate/token limited with budget alerts
+
+
 ---
 
-All boxes ticked? Your site is no longer an open door. Re-run this list after every big AI-generated feature — new code brings new holes.
+Not every box applies to every site — no login means login boxes are N/A, no payments means payment boxes are N/A. Mark those N/A and tick everything that does apply. All applicable boxes ticked? Your site is no longer an open door. Re-run this list after every big AI-generated feature — new code brings new holes.
