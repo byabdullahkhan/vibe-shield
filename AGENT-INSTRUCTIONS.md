@@ -19,6 +19,7 @@ Find and fix the security holes that AI builders commonly leave in websites and 
 6. **Ask before anything irreversible**: rotating keys, changing auth providers, migrating a database, changing payment flows. Everything else in this file: just do it.
 7. **No server? Don't fake one, and don't delete the feature.** Many vibe-coded projects (Lovable/Bolt/Vite single-page apps) have no backend of their own. Secrets, webhooks, and rate limits then belong in a serverless function (Supabase Edge Functions, Vercel/Netlify functions, Firebase Cloud Functions). If the project has no such option set up, mark the item ⚠️ Needs user action with the exact setup step — never leave a secret in the browser because moving it was inconvenient, and never silently remove the feature that used it.
 8. **Explain like the user is smart but new.** No jargon without a one-line translation. "RLS (the rule that says who can read each row)" — that style.
+9. **Security only — never change the design or UX.** This repo fixes safety, nothing else. Do not redesign pages, change colors, fonts, layout, spacing, copy, or user flows. The site must look and behave exactly as before, only safer. The only visible additions allowed are the minimum a security fix itself requires (e.g. a CAPTCHA on repeated failed logins, an MFA prompt the owner enabled) — and even those must match the existing design. If a fix seems to need a visual change, find the invisible way, or mark it ⚠️ Needs user action and explain.
 
 ## Applicability — run only what applies, never stop
 
