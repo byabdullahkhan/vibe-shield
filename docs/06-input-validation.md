@@ -12,7 +12,8 @@ import { z } from "zod";
 const Body = z.object({
   name: z.string().trim().min(1).max(100),
   quantity: z.number().int().min(1).max(99),
-}).strict(); // unknown fields rejected — this also blocks role/balance smuggling
+}).strict(); // unknown fields rejected — blocks role/balance smuggling
+// zod v4: use z.strictObject({...}) instead of .strict()
 const parsed = Body.safeParse(await req.json());
 if (!parsed.success) return badRequest(parsed.error);
 ```

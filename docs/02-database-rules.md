@@ -15,6 +15,8 @@ create policy "own rows: insert" on public.orders
   for insert with check (auth.uid() = user_id);
 create policy "own rows: update" on public.orders
   for update using (auth.uid() = user_id) with check (auth.uid() = user_id);
+create policy "own rows: delete" on public.orders
+  for delete using (auth.uid() = user_id);
 -- intentionally public data: public SELECT only, writes owner-only
 ```
 

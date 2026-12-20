@@ -15,5 +15,5 @@
 - JWTs: verify signature + `exp` + `iss`/`aud` server-side with the provider's library; reject `alg: none`; short access lifetime, rotating refresh tokens.
 - Logout revokes/expires the session server-side where the provider supports it.
 
-**Verify:** Cookie shows HttpOnly/Secure/SameSite in devtools; tampered/expired token is rejected; logout then reuse of old cookie fails.
+**Verify:** Cookie shows HttpOnly/Secure/SameSite in devtools; tampered/expired token is rejected. After logout, the old cookie/token no longer works — note stateless JWTs can't always be revoked instantly, so short expiry + refresh rotation is the mitigation there.
 **Skip if:** No login at all — mark N/A.

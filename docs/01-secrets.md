@@ -9,8 +9,9 @@
 **Fix:**
 1. Move the secret to a server-only env var (no public prefix).
 2. Call the provider from a server route/action; the browser calls *your* route.
-3. Add `.env*` to `.gitignore`, commit `.env.example` with names only.
-4. **Rotate** every exposed key at the provider. Moving is not enough.
+3. Add `.env*` and `!.env.example` to `.gitignore` (without the exception, `.env*` ignores the example too), commit `.env.example` with names only.
+4. **No server in the project?** (Lovable/Bolt/Vite SPA) The call must move to a serverless function — Supabase Edge Function, Vercel/Netlify function, Firebase Cloud Function. There is no safe way to keep a secret in browser code.
+5. **Rotate** every exposed key at the provider. Moving is not enough.
 
 ```ts
 // ❌ Browser code — key is public

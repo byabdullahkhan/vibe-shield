@@ -9,13 +9,16 @@ Find and fix the security holes that AI builders commonly leave in websites and 
 
 ## Ground rules (never break these)
 
+0. **Back up first.** Make sure the project is committed (or duplicated) before your first change, so every fix can be rolled back. If you cannot commit, tell the user to duplicate the project first and wait for their go-ahead.
+
 1. **Never break a working feature.** After each fix, verify the feature still works (build passes, page loads, flow completes). If a fix would break something and you cannot find a safe way, stop on that item, explain it plainly, and move on.
 2. **One issue at a time.** Fix, verify, then next. Never batch ten changes into one unverifiable leap.
 3. **Never delete user data, tables, or files** as a "fix". Locking access is the fix; deleting is not.
 4. **Never invent credentials or paste real secrets into code, commits, or your report.** Refer to secrets by name only (e.g. "the Stripe secret key"), never by value.
 5. **If a secret was ever exposed** (in frontend code, a public repo, or a shipped bundle), tell the user it must be **rotated** (replaced) at the provider — moving it is not enough, because copies may already exist.
 6. **Ask before anything irreversible**: rotating keys, changing auth providers, migrating a database, changing payment flows. Everything else in this file: just do it.
-7. **Explain like the user is smart but new.** No jargon without a one-line translation. "RLS (the rule that says who can read each row)" — that style.
+7. **No server? Don't fake one, and don't delete the feature.** Many vibe-coded projects (Lovable/Bolt/Vite single-page apps) have no backend of their own. Secrets, webhooks, and rate limits then belong in a serverless function (Supabase Edge Functions, Vercel/Netlify functions, Firebase Cloud Functions). If the project has no such option set up, mark the item ⚠️ Needs user action with the exact setup step — never leave a secret in the browser because moving it was inconvenient, and never silently remove the feature that used it.
+8. **Explain like the user is smart but new.** No jargon without a one-line translation. "RLS (the rule that says who can read each row)" — that style.
 
 ## Step 0 — Recon (read-only)
 
@@ -34,7 +37,7 @@ Fix in this order: critical data exposure first, hardening last. For each: **che
 Search the whole codebase (including git history if available) for API keys, tokens, passwords, private keys, service-account JSON, connection strings.
 - Any secret reachable from browser code = exposed. Move it to a server-only environment variable and call the provider from a server route/action.
 - Frontend env prefixes (`NEXT_PUBLIC_`, `VITE_`) mean **public**. Only truly public values belong there (e.g. Supabase anon key *with* RLS on, publishable Stripe key).
-- Remove secrets from code, add `.env*` to `.gitignore`, commit a `.env.example` with names only.
+- Remove secrets from code, add `.env*` plus `!.env.example` to `.gitignore` (the exception matters — plain `.env*` would ignore the example file too), and commit a `.env.example` with names only.
 - Flag every exposed secret for rotation. Guide: `docs/01-secrets.md`.
 
 ### 2. Database rules (Supabase RLS / Firebase rules)
@@ -103,14 +106,15 @@ Guide: `docs/14-sessions-jwt-cookies.md`.
 
 ### 15. Passwords and encryption
 - Passwords hashed with a modern password hash (bcrypt/argon2) via the auth provider — never stored or logged in plain text, never home-rolled crypto.
-- HTTPS everywhere (redirect HTTP, HSTS where the host supports it). Sensitive fields encrypted at rest via provider/database features; secrets only in env/secret manager.
+- HTTPS everywhere (redirect HTTP, HSTS where the host supports it). Basic security headers where the host/framework supports them: `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, frame protection (`X-Frame-Options: DENY` or CSP `frame-ancestors`) unless the site is meant to be embedded. A Content-Security-Policy is valuable but easy to break a site with — add a report-only one first or flag it ⚠️, don't ship an untested strict CSP.
+- Sensitive fields encrypted at rest via provider/database features; secrets only in env/secret manager.
 Guide: `docs/15-passwords-encryption.md`.
 
 ## Final verification pass
 
 1. Build/typecheck passes. App boots.
 2. Smoke-test the main flows as a normal user: sign up, log in, the core feature, log out.
-3. Re-run the two-user test: user B cannot see or change user A's data by URL, API, or direct database query.
+3. Re-run the two-user test: user B cannot see or change user A's data by URL, API, or direct database query. Create two throwaway test accounts if needed; if you cannot create accounts (e.g. email verification blocks you), ask the user for two test logins and mark the item ⚠️ until they provide them — do not claim ✅ on code inspection alone for this one.
 4. Logged-out test: private pages/APIs refuse; public pages still work.
 5. Grep the shipped frontend bundle / repo for secret patterns one last time.
 
@@ -143,8 +147,9 @@ Checked and already safe:
 Not applicable to your site:
 - [items]
 
-Nothing existing was removed. Your features work the same; the doors
-behind them are now locked.
+Your features work the same; the doors behind them are now locked.
+(The only things removed, if any, are listed under Fixed — e.g. debug
+routes that should never have been public.)
 ```
 
 Keep the report short enough to read in two minutes. Detail belongs in the commit/PR description, not in the user's face.

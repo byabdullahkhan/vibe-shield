@@ -6,7 +6,7 @@
 
 **Check:** Login, signup, password reset, OTP, search, and any AI/expensive endpoint: per-IP and per-account limits present?
 
-**Fix:** Use your platform/provider limiter or a small middleware (e.g. Upstash Ratelimit, express-rate-limit). Sensible starts: login 5/min/IP + progressive lockout per account; reset/OTP 3/hour/account; AI endpoints capped per user per day. Return `429` with `Retry-After`. Behind a proxy, key on the real client IP your platform provides — don't trust raw `X-Forwarded-For` from the open internet.
+**Fix:** Use your platform/provider limiter or a small middleware (e.g. Upstash Ratelimit, express-rate-limit). Sensible starts: login ~5–10/min/IP plus progressive delays per account (careful: offices/schools share one IP, so per-account limits matter more than strict per-IP ones); reset/OTP 3/hour/account; AI endpoints capped per user per day. Return `429` with `Retry-After`. Behind a proxy, key on the real client IP your platform provides — don't trust raw `X-Forwarded-For` from the open internet.
 
 **Verify:** Hammer the login endpoint in a test — 429s appear; normal single login still works.
 **Skip if:** No auth and no expensive endpoints — still consider a global API limit; otherwise N/A.

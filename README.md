@@ -17,7 +17,7 @@ Vibe Shield is a security fix kit for vibe-coded websites — sites built with L
 
 ---
 
-## ⚡ How to use it — 3 steps, 2 minutes
+## ⚡ How to use it — 3 steps to start
 
 | Step | What you do |
 |------|-------------|
@@ -111,7 +111,7 @@ The instructions forbid breaking features, require one fix at a time with verifi
 Yes, MIT licensed. Use it on personal and commercial projects.
 
 **My site has no database / no login. Still useful?**
-Yes — sections that don't apply are marked N/A and skipped. The secrets, debug-route, error, and header checks apply to almost every site.
+Yes — sections that don't apply are marked N/A and skipped. The secrets, debug-route, error, and HTTPS/security-header checks apply to almost every site.
 
 **Is this a guarantee my site is secure?**
 No, and be suspicious of anything that promises that. This fixes the common, known holes AI builders repeatedly leave. For payments at scale or sensitive data, get a professional review too.

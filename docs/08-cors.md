@@ -1,6 +1,6 @@
 # 8. Over-permissive CORS
 
-**Plain words:** CORS decides which other websites may call your API from a visitor's browser. `*` (everyone) plus credentials means any site your user visits can act as them on your API.
+**Plain words:** CORS decides which other websites may *read* your API's responses from a visitor's browser. The dangerous setup is reflecting any origin back while allowing credentials — then any site your user visits can call your API as them and read the answers. (`*` with credentials is rejected by browsers, but `*` alone still lets any site read public responses, and AI often "fixes" the browser error by reflecting origins — that's the real hole.)
 
 **How an attacker uses it:** Lures your logged-in user to a malicious page; that page quietly calls your API with their session.
 

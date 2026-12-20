@@ -4,7 +4,7 @@ Tick each box only after you've *verified* it, not just changed code. Written fo
 
 ## Keys & secrets
 - [ ] No API key, password, or token anywhere in frontend code or the public repo
-- [ ] `.env` files are in `.gitignore`; only `.env.example` (names, no values) is committed
+- [ ] `.env` files are in `.gitignore` (with `!.env.example` exception); only `.env.example` (names, no values) is committed
 - [ ] Every key that was ever exposed has been **rotated** (replaced) at the provider
 - [ ] `NEXT_PUBLIC_` / `VITE_` variables contain only truly public values
 
@@ -43,6 +43,7 @@ Tick each box only after you've *verified* it, not just changed code. Written fo
 - [ ] JWTs verified server-side (signature, expiry); `alg: none` rejected
 - [ ] Passwords hashed by the auth provider (bcrypt/argon2), never plain text
 - [ ] HTTPS everywhere; HTTP redirects to HTTPS
+- [ ] Basic security headers set (nosniff, referrer policy, frame protection)
 
 ---
 
