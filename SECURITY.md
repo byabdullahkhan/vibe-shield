@@ -16,9 +16,11 @@ These reports get priority over feature requests.
 
 ## What this repo is not
 
-Not a penetration test, not an audit, and not a guarantee. It covers the
-common holes AI builders repeatedly leave. If you handle payments at scale
-or sensitive personal data, get a professional review as well.
+Not a penetration test, not an audit, and not a guarantee. Its 22 checks
+align with established professional standards such as the OWASP Top 10 and
+OWASP ASVS, and cover the common holes AI builders repeatedly leave. If you
+handle payments at scale or sensitive personal data, get a professional
+review as well.
 
 ## Found a live site with one of these holes?
 

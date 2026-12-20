@@ -7,3 +7,5 @@ Small, copyable pairs for the most common vibe-coding holes. Each file: the bad 
 - [03-idor-invoice.md](03-idor-invoice.md)
 - [04-hidden-admin-button.md](04-hidden-admin-button.md)
 - [05-self-promote-admin.md](05-self-promote-admin.md)
+- [06-xss-comment.md](06-xss-comment.md)
+- [07-unsafe-file-upload.md](07-unsafe-file-upload.md)

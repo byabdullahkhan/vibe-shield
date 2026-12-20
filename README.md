@@ -13,7 +13,7 @@
 
 </div>
 
-Vibe Shield is a security fix kit for vibe-coded websites — sites built with Lovable, Bolt, v0, Cursor, Replit, Claude Code, or any AI builder. You don't need to know what "RLS", "IDOR", or "CORS" mean. Your AI does. This repo gives it the exact instructions.
+Vibe Shield is a security fix kit for vibe-coded websites — sites built with Lovable, Bolt, v0, Cursor, Replit, Claude Code, or any AI builder. You don't need to know what "RLS", "IDOR", or "CORS" mean. Your AI does. This repo gives it exact instructions based on the same established standards professional sites follow, especially the OWASP Top 10 and OWASP ASVS.
 
 ---
 
@@ -69,7 +69,14 @@ None of this needs a "hacker". It needs a curious visitor and five minutes.
 | 12 | Self-editable role fields — users promote to admin | Roles changeable only by admins, server-side | [docs/12-roles-and-permissions.md](docs/12-roles-and-permissions.md) |
 | 13 | Open storage buckets — uploads public/overwritable | Private by default, signed access | [docs/13-storage.md](docs/13-storage.md) |
 | 14 | Weak sessions & JWTs — logins forgeable/immortal | Secure cookies, expiry, verified signatures | [docs/14-sessions-jwt-cookies.md](docs/14-sessions-jwt-cookies.md) |
-| 15 | Passwords readable, data unprotected | Hashed passwords, encryption where it matters | [docs/15-passwords-encryption.md](docs/15-passwords-encryption.md) |
+| 15 | Passwords readable, data unprotected | Hashed passwords, TLS, full security headers | [docs/15-passwords-encryption.md](docs/15-passwords-encryption.md) |
+| 16 | XSS — attacker script runs in visitors' browsers | Escaped output, sanitized rich text, CSP layer | [docs/16-xss.md](docs/16-xss.md) |
+| 17 | CSRF — another site acts as your logged-in user | SameSite cookies, CSRF tokens, origin checks | [docs/17-csrf.md](docs/17-csrf.md) |
+| 18 | Unsafe uploads — scripts, huge files, path tricks | Content-checked, private, random-named uploads | [docs/18-file-uploads.md](docs/18-file-uploads.md) |
+| 19 | SSRF & open redirects — server fetches attacker URLs | Allowlists, private-IP blocking, safe redirects | [docs/19-ssrf-open-redirect.md](docs/19-ssrf-open-redirect.md) |
+| 20 | Risky dependencies — outdated or invented packages | Lockfile, audits, update automation, name checks | [docs/20-dependencies-supply-chain.md](docs/20-dependencies-supply-chain.md) |
+| 21 | Weak account protection — guessing & reset abuse | MFA/passkeys, breach checks, safe recovery | [docs/21-auth-hardening.md](docs/21-auth-hardening.md) |
+| 22 | No alarms or recovery — breach found too late | Audit logs, alerts, tested backups, runbook | [docs/22-logging-monitoring-backups.md](docs/22-logging-monitoring-backups.md) |
 
 Every guide follows the same shape: **what it is → how an attacker uses it → how to check if you have it → the exact fix → how to verify**, with before/after code.
 
@@ -114,7 +121,7 @@ Yes, MIT licensed. Use it on personal and commercial projects.
 Yes — sections that don't apply are marked N/A and skipped. The secrets, debug-route, error, and HTTPS/security-header checks apply to almost every site.
 
 **Is this a guarantee my site is secure?**
-No, and be suspicious of anything that promises that. This fixes the common, known holes AI builders repeatedly leave. For payments at scale or sensitive data, get a professional review too.
+No, and be suspicious of anything that promises that. These 22 checks align with established professional standards (OWASP Top 10 / ASVS) and fix the known holes AI builders repeatedly leave, but no checklist makes a site unhackable. For payments at scale or sensitive data, get a professional review too.
 
 ## Sister repo
 

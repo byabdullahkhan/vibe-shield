@@ -27,8 +27,10 @@ it to a smart friend.
 
 1. Open an issue first for anything bigger than a typo, so we agree on shape.
 2. Fork, branch, make the change, keep docs in the same structure as the
-   existing ones (plain words → how an attacker uses it → check → fix →
-   verify → skip-if).
+   existing 22 guides (plain words → how an attacker uses it → check → fix →
+   verify → skip-if). If you add or renumber a check, update
+   `AGENT-INSTRUCTIONS.md`, `CHECKLIST.md`, `README.md`, the banner, and
+   `CHANGELOG.md` in the same PR so counts never disagree.
 3. Open a PR and fill in the template.
 
 Small fixes (typos, links) can go straight to a PR.

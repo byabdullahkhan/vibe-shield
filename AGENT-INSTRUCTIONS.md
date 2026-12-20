@@ -5,7 +5,7 @@
 
 ## Your mission
 
-Find and fix the security holes that AI builders commonly leave in websites and web apps, **without breaking any existing feature**, then report what you did in plain language a non-developer understands.
+Find and fix the security holes that AI builders commonly leave in websites and web apps, **without breaking any existing feature**, then report what you did in plain language a non-developer understands. The checks align with the same established standards professional sites use — especially the OWASP Top 10 and OWASP ASVS — without claiming any site is unhackable.
 
 ## Ground rules (never break these)
 
@@ -26,12 +26,13 @@ Before changing anything, map the project:
 
 - Stack: framework (Next.js / Vite+React / other), backend (Supabase / Firebase / custom API / none), auth provider, payment provider, file storage, hosting.
 - List every route/page, every API endpoint, every database table/collection, every storage bucket.
+- Map the extra attack surfaces: user content/rich text, cookie-authenticated writes, file uploads, server-side URL fetching, redirects, dependencies/lockfile, auth recovery, logs/alerts/backups.
 - Find where secrets live: `.env*` files, hardcoded strings, frontend env vars (`NEXT_PUBLIC_*`, `VITE_*`).
-- Produce a short internal list of which of the 15 checks below apply. Skip checks that genuinely don't apply (e.g. no webhooks → skip §10) and say so in the report.
+- Produce a short internal list of which of the 22 checks below apply. Skip checks that genuinely don't apply (e.g. no webhooks → skip §10) and say so in the report.
 
-## The 15 checks — in this order
+## The 22 checks — in this order
 
-Fix in this order: critical data exposure first, hardening last. For each: **check → fix → verify**.
+Fix in this order: critical data exposure first, professional hardening last. For each: **check → fix → verify**.
 
 ### 1. Secrets in the frontend
 Search the whole codebase (including git history if available) for API keys, tokens, passwords, private keys, service-account JSON, connection strings.
@@ -106,9 +107,40 @@ Guide: `docs/14-sessions-jwt-cookies.md`.
 
 ### 15. Passwords and encryption
 - Passwords hashed with a modern password hash (bcrypt/argon2) via the auth provider — never stored or logged in plain text, never home-rolled crypto.
-- HTTPS everywhere (redirect HTTP, HSTS where the host supports it). Basic security headers where the host/framework supports them: `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, frame protection (`X-Frame-Options: DENY` or CSP `frame-ancestors`) unless the site is meant to be embedded. A Content-Security-Policy is valuable but easy to break a site with — add a report-only one first or flag it ⚠️, don't ship an untested strict CSP.
+- HTTPS/TLS everywhere: redirect HTTP to HTTPS, use a valid auto-renewing certificate, enable HSTS after HTTPS is proven on every subdomain you apply it to, and mark cookies `Secure` (§14).
+- Full security-header set where the host/framework supports it: `Strict-Transport-Security`, `Content-Security-Policy` (report-only first, then enforce after testing), `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` disabling unused browser features, and frame protection (`X-Frame-Options: DENY` or CSP `frame-ancestors`) unless embedding is a feature. Don't ship an untested strict CSP.
 - Sensitive fields encrypted at rest via provider/database features; secrets only in env/secret manager.
 Guide: `docs/15-passwords-encryption.md`.
+
+### 16. Cross-site scripting (XSS)
+- Search raw-HTML sinks (`dangerouslySetInnerHTML`, `v-html`, `innerHTML`, `document.write`) and trace user content to display.
+- Prefer escaped text rendering. Rich text must be sanitized with a maintained sanitizer and narrow allowlist; validate URL schemes; use CSP as a second layer, tested report-only first.
+Guide: `docs/16-xss.md`.
+
+### 17. Cross-site request forgery (CSRF)
+- Cookie-authenticated state changes require `SameSite` cookies plus CSRF token and/or strict origin verification. `GET` must never change data.
+- Re-authenticate for email/password/payout/MFA changes. Guide: `docs/17-csrf.md`.
+
+### 18. File upload security
+- Server-side allowlist by inspected content, size/count quotas, random stored names, private storage, signed access, separate/no-execution serving, traversal and archive protections.
+Guide: `docs/18-file-uploads.md`.
+
+### 19. SSRF and open redirects
+- User-supplied server fetches require scheme/host/port allowlists, private/reserved IP blocking including metadata endpoints, redirect re-validation, timeouts and size caps.
+- Login/payment redirects accept relative paths or exact allowlisted origins only. Guide: `docs/19-ssrf-open-redirect.md`.
+
+### 20. Dependencies and supply chain
+- Commit lockfile, use frozen installs, enable Dependabot/Renovate, run audits, remove unused packages, and verify every AI-suggested package exists and is the intended project before installing.
+Guide: `docs/20-dependencies-supply-chain.md`.
+
+### 21. Authentication hardening
+- Passkeys/MFA (required for admins where possible), breached-password rejection, safe single-use expiring reset tokens, no account enumeration, email verification, and session revocation after credential changes.
+- **Login attempts limited (verify explicitly):** failed logins counted per account and per IP server-side; about 5 failures trigger a short lock/growing wait, repeated failures require CAPTCHA/challenge, success resets the counter, and the owner is emailed on repeated attacks. No permanent lockout and no strict per-IP block that shuts out shared school/office networks. Cross-check with §11 rate limiting.
+Guide: `docs/21-auth-hardening.md`.
+
+### 22. Logging, monitoring, backups, incident readiness
+- Audit-log sensitive actions without secrets, alert on auth/error/export anomalies and downtime, keep encrypted automated backups, test restores, and document fast session/key revocation.
+Guide: `docs/22-logging-monitoring-backups.md`.
 
 ## Final verification pass
 
@@ -117,6 +149,7 @@ Guide: `docs/15-passwords-encryption.md`.
 3. Re-run the two-user test: user B cannot see or change user A's data by URL, API, or direct database query. Create two throwaway test accounts if needed; if you cannot create accounts (e.g. email verification blocks you), ask the user for two test logins and mark the item ⚠️ until they provide them — do not claim ✅ on code inspection alone for this one.
 4. Logged-out test: private pages/APIs refuse; public pages still work.
 5. Grep the shipped frontend bundle / repo for secret patterns one last time.
+6. Attack-surface spot checks: stored/reflected XSS payloads do not execute; cross-site cookie-auth writes fail; malicious/oversized uploads are rejected or inert; private/metadata URLs and external redirects are refused; dependency audit is clean or exceptions are documented; reset tokens cannot be reused; a test alert fires and the latest backup restore has been tested or is explicitly ⚠️.
 
 ## Completion gate — you may not stop halfway
 

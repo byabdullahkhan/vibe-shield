@@ -21,6 +21,6 @@
   <text x="90" y="128" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="26" font-weight="700" letter-spacing="6" fill="#2ee6a8">FOR VIBE CODERS</text>
   <text x="86" y="212" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="92" font-weight="800" letter-spacing="-2" fill="#f5f7fa">Vibe Shield</text>
   <text x="90" y="272" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="34" font-weight="600" fill="#d7dee8">Your AI left the doors open. Lock them.</text>
-  <text x="90" y="322" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="25" fill="#93a1b3">Send this repo to your AI — it fixes 15 security holes and reports back.</text>
+  <text x="90" y="322" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="25" fill="#93a1b3">Send this repo to your AI — it fixes 22 security holes and reports back.</text>
   <rect x="90" y="348" width="120" height="6" rx="3" fill="url(#acc)"/>
 </svg>

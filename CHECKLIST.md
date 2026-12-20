@@ -43,7 +43,27 @@ Tick each box only after you've *verified* it, not just changed code. Written fo
 - [ ] JWTs verified server-side (signature, expiry); `alg: none` rejected
 - [ ] Passwords hashed by the auth provider (bcrypt/argon2), never plain text
 - [ ] HTTPS everywhere; HTTP redirects to HTTPS
-- [ ] Basic security headers set (nosniff, referrer policy, frame protection)
+- [ ] HTTPS/TLS everywhere with HSTS after HTTPS is proven
+- [ ] Full security headers set (CSP tested, nosniff, referrer policy, permissions policy, frame protection)
+
+## Browser attacks & uploads
+- [ ] User content is escaped; raw-HTML sinks never receive unsanitized user data (XSS)
+- [ ] Rich text, if any, is sanitized with a narrow allowlist; `javascript:` links rejected
+- [ ] Cookie-authenticated writes require CSRF token and/or strict origin check; `GET` changes nothing
+- [ ] Uploads are content-checked, size/count capped, random-named, private, and never executable
+- [ ] Server-side URL fetching blocks private/metadata addresses; redirects allowlisted
+
+## Dependencies, accounts & recovery
+- [ ] Lockfile committed; frozen installs; dependency audit reviewed; update automation on
+- [ ] Every AI-suggested package verified as real and intended before install
+- [ ] MFA/passkeys available (required for admins where possible); breached passwords rejected
+- [ ] **Login attempts limited:** repeated wrong passwords trigger per-account wait/lock + CAPTCHA/challenge, owner gets an alert, success resets the counter, and shared-IP users are not unfairly blocked (verify by failing a test login repeatedly)
+- [ ] Reset tokens are hashed, expiring, and single-use
+- [ ] No account enumeration in login/signup/reset responses
+- [ ] Sessions revoked after password/email/MFA changes
+- [ ] Audit logs + alerts cover auth, role, export, delete, error, and downtime events
+- [ ] Encrypted automated backups exist and a restore has been tested
+- [ ] Incident runbook says how to revoke sessions/keys and rotate secrets fast
 
 ---
 

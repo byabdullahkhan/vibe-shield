@@ -1,5 +1,23 @@
 # Changelog
 
+## v1.1.0 — 2026-12-20
+
+Professional-hardening expansion: 15 → 22 checks, aligned with established
+standards professional sites follow (OWASP Top 10 / OWASP ASVS). No claim of
+being unhackable; the goal is closing the known doors properly.
+
+- New guides 16–22: XSS, CSRF, file upload security, SSRF & open redirects,
+  dependencies/supply chain, authentication hardening (MFA/passkeys,
+  breached-password checks, safe recovery), and logging/monitoring/backups
+  with incident readiness.
+- Upgraded guide 15 with the full security-header set and TLS/HSTS guidance;
+  guide 01 now includes a step-by-step secret-rotation procedure.
+- `AGENT-INSTRUCTIONS.md`, `CHECKLIST.md`, `README.md`, banner, and
+  `SECURITY.md` updated consistently to 22 checks; recon and final
+  verification now cover uploads, redirects, dependencies, recovery, alerts,
+  and restore testing.
+- New examples: XSS comment and unsafe file upload before/after pairs.
+
 ## v1.0.0 — 2026-12-20
 
 First public release.

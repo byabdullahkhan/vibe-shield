@@ -11,7 +11,7 @@
 2. Call the provider from a server route/action; the browser calls *your* route.
 3. Add `.env*` and `!.env.example` to `.gitignore` (without the exception, `.env*` ignores the example too), commit `.env.example` with names only.
 4. **No server in the project?** (Lovable/Bolt/Vite SPA) The call must move to a serverless function — Supabase Edge Function, Vercel/Netlify function, Firebase Cloud Function. There is no safe way to keep a secret in browser code.
-5. **Rotate** every exposed key at the provider. Moving is not enough.
+5. **Rotate** every exposed key at the provider. Moving is not enough. Procedure: create the replacement key → deploy it to the server/secret manager → verify the feature works → revoke the old key → check provider logs/billing for misuse → record the date and owner. Repeat on a schedule and immediately when a teammate/integration leaves.
 
 ```ts
 // ❌ Browser code — key is public
