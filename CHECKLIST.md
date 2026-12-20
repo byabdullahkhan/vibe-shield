@@ -106,6 +106,19 @@ Tick each box only after you've *verified* it, not just changed code. Written fo
 - [ ] AI output sanitized like user content; AI endpoints rate/token limited with budget alerts
 
 
+## The Hacker Round — attack your own site
+Your AI becomes the attacker (your site only, test accounts only, no real user data touched). Every attack that gets through gets fixed and re-tried until it fails. Done = one complete clean pass.
+- [ ] Logged out: every private page/API/admin/debug route refuses; private data cannot be read
+- [ ] Two users: user B cannot read, edit, or delete user A's data by changing IDs, tokens, or payloads
+- [ ] Privilege: a normal user cannot self-promote (`role`/`isAdmin`/`plan` fields) or call admin routes
+- [ ] Auth: brute-forcing a test account triggers wait/lock + CAPTCHA + owner alert; tampered JWTs and reused reset tokens are rejected
+- [ ] Injection: SQL/NoSQL payloads, stored/reflected XSS, and disguised uploads are all inert
+- [ ] Money & logic: tampered prices/quantities refused; coupons/benefits redeem exactly once, even in parallel; payment step cannot be skipped
+- [ ] Exposure: no `.env`/`.git`/backups reachable; API responses leak no hashes, tokens, or others' data; errors stay generic
+- [ ] AI features (if any): prompt injection cannot reach system instructions or others' data; AI output renders inert; quota limits trigger
+- [ ] Loop closed: every successful attack was fixed and the exact same attack re-run and seen failing
+- [ ] Final pass clean: full playbook re-run, nothing got through, test accounts/data cleaned up (or honestly marked simulated if the site couldn't be run)
+
 ---
 
 Not every box applies to every site — no login means login boxes are N/A, no payments means payment boxes are N/A. Mark those N/A and tick everything that does apply. All applicable boxes ticked? Your site is no longer an open door. Re-run this list after every big AI-generated feature — new code brings new holes.

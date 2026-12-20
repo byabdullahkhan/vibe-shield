@@ -13,7 +13,7 @@
 
 </div>
 
-Vibe Shield is a security fix kit for vibe-coded websites — sites built with Lovable, Bolt, v0, Cursor, Replit, Claude Code, or any AI builder. You don't need to know what "RLS", "IDOR", or "CORS" mean. Your AI does. This repo gives it exact instructions based on the same established standards professional sites follow, especially the OWASP Top 10 and OWASP ASVS.
+Vibe Shield is a security fix kit for vibe-coded websites — sites built with Lovable, Bolt, v0, Cursor, Replit, Claude Code, or any AI builder. You don't need to know what "RLS", "IDOR", or "CORS" mean. Your AI does. This repo gives it exact instructions based on the same established standards professional sites follow, especially the OWASP Top 10 and OWASP ASVS — and then, like top companies do after the standard checklist, your AI runs a **Hacker Round**: it attacks your own site like a penetration tester, fixes whatever gets through, and retries until a complete pass finds nothing new.
 
 ---
 
@@ -23,7 +23,7 @@ Vibe Shield is a security fix kit for vibe-coded websites — sites built with L
 |------|-------------|
 | **1. Copy the link** | Copy this repo's URL (or copy [`AGENT-INSTRUCTIONS.md`](./AGENT-INSTRUCTIONS.md) into your project). |
 | **2. Paste it to your AI** | Give it to the same AI that built your site, with the prompt below. |
-| **3. It fixes & reports** | Your AI scans, fixes hole by hole, verifies each fix, and reports in plain language. |
+| **3. It fixes, attacks & reports** | Your AI scans, fixes hole by hole, verifies each fix, then attacks your own site like a hacker (test accounts only) and fixes whatever gets through — and reports in plain language. |
 
 **Copy-paste prompt for your AI:**
 
@@ -32,9 +32,11 @@ Read the AGENT-INSTRUCTIONS.md file in this repository:
 https://github.com/byabdullahkhan/vibe-shield
 
 Follow it exactly. Scan my whole project, find every security issue it
-lists, fix them one by one, verify each fix, do not break any existing
-feature, and at the end give me a plain-language report of what you
-found, what you changed, and anything that needs my action.
+lists, fix them one by one, verify each fix, then run the Hacker Round:
+attack my own site like a pentester (test accounts only), fix whatever
+gets through, and retry until a full pass is clean. Do not break any
+existing feature, and at the end give me a plain-language report of what
+you found, what you changed, and anything that needs my action.
 ```
 
 That's it. The instructions tell the AI what to scan, in what order, how to fix each issue for common stacks (Next.js, Vite/React, Supabase, Firebase), what never to touch, and how to prove each fix actually landed. Anything your project doesn't have is marked N/A and skipped — no errors, no invented work, no stopping halfway.
@@ -95,6 +97,10 @@ None of this needs a "hacker". It needs a curious visitor and five minutes.
 
 Every guide follows the same shape: **what it is → how an attacker uses it → how to check if you have it → the exact fix → how to verify**, with before/after code.
 
+### 🥷 Then: the Hacker Round
+
+A checklist inspects every lock. Top companies don't stop there — they hire someone to actually try to break in. Vibe Shield's final phase does the same: your AI becomes the attacker against **your own site** — logged-out requests to private routes, user B stealing user A's data, self-promoting to admin, brute-forcing a test login, injection payloads, price tampering, coupon double-redeems, prompt injection — whatever matches what your site actually has. Every attack that succeeds is a hole: it gets fixed, the exact same attack is re-run to prove it now fails, and the round repeats until one complete pass is clean. Strict rules: your site only, test accounts only, real user data never touched, nothing destructive. Full playbook: [docs/37-hacker-round.md](docs/37-hacker-round.md).
+
 ## Before / after
 
 ```ts
@@ -113,7 +119,7 @@ More worked examples in [`examples/`](./examples/).
 
 ## The checklist
 
-Want to verify by hand (or make your AI prove it)? [`CHECKLIST.md`](./CHECKLIST.md) is a tick-box list of every fix, written so a non-developer can follow it. The agent instructions end with a completion gate: every line must end as ✅ Verified, ✅ Already safe, ⏭️ Not applicable, or ⚠️ Needs your action — before the AI may call the job done.
+Want to verify by hand (or make your AI prove it)? [`CHECKLIST.md`](./CHECKLIST.md) is a tick-box list of every fix plus the Hacker Round attacks, written so a non-developer can follow it. The agent instructions end with a completion gate: every line must end as ✅ Verified, ✅ Already safe, ⏭️ Not applicable, or ⚠️ Needs your action — and the Hacker Round must end with one complete clean pass — before the AI may call the job done.
 
 ## Who this is for
 
@@ -136,7 +142,10 @@ Yes, MIT licensed. Use it on personal and commercial projects.
 Yes — and this is built in, not an afterthought. Not every website has all 36 things: one has payments, another doesn't; one has login, another doesn't. The AI first inventories what your site actually has (login? payments? uploads? database? AI features?), runs only the checks that apply, and marks the rest N/A with a reason — it never stops, never errors, and never invents a feature to complete a check. Everything your site *does* have gets secured, and the final report states how many checks applied and how many were N/A. Even a small site benefits: the secrets, debug-route, error, header, and third-party-script checks apply to almost every website.
 
 **Is this a guarantee my site is secure?**
-No, and be suspicious of anything that promises that. These 36 checks align with established professional standards (OWASP Top 10 / ASVS) and fix the known holes AI builders repeatedly leave, but no checklist makes a site unhackable. For payments at scale or sensitive data, get a professional review too.
+No, and be suspicious of anything that promises that. These 36 checks align with established professional standards (OWASP Top 10 / ASVS) and fix the known holes AI builders repeatedly leave, and the Hacker Round then tries to break in for real — but no checklist and no pentest makes a site unhackable. What you get is evidence: these attacks were tried, and they now fail. For payments at scale or sensitive data, get a professional review too.
+
+**Wait — my AI is going to hack my site?**
+Only your own site, only with test accounts it creates, and only to find holes before someone else does — the same thing companies pay penetration testers for. It never touches real users' data, never attacks third-party services, and never does anything destructive. If your site can't be run in a test environment, the round becomes a code-level simulation and the report says so honestly instead of faking results.
 
 ## Sister repo
 

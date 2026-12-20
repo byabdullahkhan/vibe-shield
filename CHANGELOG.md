@@ -1,5 +1,30 @@
 # Changelog
 
+## v1.3.0 — 2026-12-20
+
+The Hacker Round: after the 36 standard checks, the AI becomes the
+attacker against the owner's own site — the same checklist-then-pentest
+order top companies use. Still no claim of being unhackable; the claim
+is evidence: these attacks were tried, and they now fail.
+
+- New guide 37: authorized self-pentest playbook with strict rules of
+  engagement (owner's site only, test accounts only, real user data
+  never touched, nothing destructive, honest ⚠️ simulation when the
+  site cannot be run). Attack classes: logged-out, two-user,
+  privilege escalation, auth (brute-force/lockout proof, token
+  tampering, reset abuse), injection, business logic, data exposure,
+  and AI-feature attacks — each mapped to the site's actual features
+  under the same applicability rule.
+- Loop rule: every successful attack is fixed via the matching check,
+  the exact attack is re-run and seen failing, and the round repeats
+  until one complete clean pass. The completion gate now requires
+  that clean pass; the report logs every attack and its result.
+- `AGENT-INSTRUCTIONS.md` (phase order: recon → 36 checks → Hacker
+  Round → final verification → completion gate → report),
+  `CHECKLIST.md`, and `README.md` updated. Checks stay 36; the Hacker
+  Round is a phase on top, not a 37th check. Security-only rule
+  unchanged: the round changes no design or UX.
+
 ## v1.2.0 — 2026-12-20
 
 Full known-attack-catalogue expansion: 22 → 36 checks, still OWASP-aligned

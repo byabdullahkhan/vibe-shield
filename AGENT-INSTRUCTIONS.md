@@ -5,7 +5,7 @@
 
 ## Your mission
 
-Find and fix the security holes that AI builders commonly leave in websites and web apps, **without breaking any existing feature**, then report what you did in plain language a non-developer understands. The checks align with the same established standards professional sites use — especially the OWASP Top 10 and OWASP ASVS — without claiming any site is unhackable.
+Find and fix the security holes that AI builders commonly leave in websites and web apps, **without breaking any existing feature**, then report what you did in plain language a non-developer understands. The checks align with the same established standards professional sites use — especially the OWASP Top 10 and OWASP ASVS — without claiming any site is unhackable. Order of work: recon → the 36 checks → the Hacker Round (you attack the owner's own site like a pentester, fix what gets through, retry until a full pass is clean) → final verification → completion gate → report.
 
 ## Ground rules (never break these)
 
@@ -200,6 +200,16 @@ Guide: `docs/22-logging-monitoring-backups.md`.
 ### 36. AI feature security
 - Prompt injection (direct and indirect) cannot reach system instructions, other users' data, or unauthorized tool actions; model output sanitized like user content; tools scoped to the authenticated user; per-user rate/token limits and provider budget caps against cost abuse. Guide: `docs/36-ai-feature-security.md`.
 
+## The Hacker Round — become the attacker (after the 36 checks)
+
+The checks inspect every lock. Now do what top companies do next: a penetration test. **You become the attacker against the owner's own site**, try to break in every way you can, fix whatever succeeds, and retry until a complete pass finds nothing new. Full playbook and rules: `docs/37-hacker-round.md`. The non-negotiables:
+
+- **Rules of engagement:** only this owner's site/project, only test accounts you create (A and B), never touch real users' data, never attack third-party services, no destructive actions (no deleting data, no flooding/DoS, no real-money spending). Unsure whether something is theirs → stop and ask. Clean up test accounts/data afterwards; no real secrets in notes or report.
+- **Can't run the site?** No local run/preview/test env → code-level attack simulation: trace each attack through the code, mark those lines ⚠️ simulated, never fake a result.
+- **Attack what exists** (same applicability rule — skip attacks for absent features, report the skips): logged-out requests to every private page/API/admin/debug route; two-user attacks (B reads/edits/deletes A's data by changing IDs/tokens/payloads); privilege escalation (self-promote via `role`/`isAdmin`/`plan` fields, admin routes with a normal token); auth attacks on test accounts (brute-force until lockout/CAPTCHA/alert prove themselves, credential-stuffing pattern, session fixation, JWT tampering incl. `alg: none`, reset-token reuse/expiry); injection (SQL/NoSQL payloads, stored/reflected XSS, disguised/oversized uploads, shell/template metacharacters); business logic (price/quantity tampering, coupon reuse, parallel double-redeem, skipping the payment step); data exposure (ID/endpoint enumeration, `.env`/`.git`/backups, extra fields/hashes in responses, verbose errors, framing, cache, email spoofing); AI attacks if present (prompt injection, script via AI output, quota abuse — prove limits, don't burn budget).
+- **The loop:** every successful attack is a hole → fix it via the matching check's guide (one at a time, design/UX untouched) → **re-run the exact same attack and watch it fail** → continue. Then run the whole playbook again from the top. Stop only after **one complete clean pass** — every applicable attack tried, nothing succeeds, nothing new found.
+- **Evidence:** log every attack and its result — blocked / succeeded-then-fixed / not applicable / simulated — for the report. Never claim "unhackable"; the claim is "these attacks were tried and now fail."
+
 ## Final verification pass
 
 1. Build/typecheck passes. App boots.
@@ -221,6 +231,8 @@ Before reporting, walk `CHECKLIST.md` line by line. Every line must end in exact
 
 If any line is in none of these states, you are not done — go back and finish it. Never end with "the rest is probably fine". If a fix fails verification, fix it again or escalate it to ⚠️ with the reason; do not silently leave it.
 
+The gate also covers the Hacker Round: it is done only when one complete clean pass is logged — every applicable attack tried, every previously successful attack re-run and failing, test accounts/data cleaned up. A simulated (code-level) round ends as ⚠️, honestly labelled, never as ✅.
+
 ## Report format (give this to the user)
 
 ```text
@@ -228,6 +240,14 @@ If any line is in none of these states, you are not done — go back and finish 
 
 Checks: X of 36 applied to your site, Y not applicable
 (no login / no payments / no uploads — whatever does not exist).
+
+Hacker Round: I attacked your own site like a hacker would
+(test accounts only, no real user data touched).
+- Attacks tried: [count] — blocked from the start: [count],
+  got through, then fixed and re-tested: [count],
+  not applicable: [count]. Final pass: clean.
+  (Or, if simulated: "traced through the code only — not proven live.")
+- [plain-language line per attack that got through and was fixed]
 
 Fixed:
 - [plain-language item] — what was wrong, what I changed. (one line each)
