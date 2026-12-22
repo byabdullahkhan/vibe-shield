@@ -23,6 +23,7 @@ Tick each box only after you've *verified* it, not just changed code. Written fo
 
 ## Leftovers & exposure
 - [ ] No `/debug`, `/test`, seed, or reset routes reachable in production
+- [ ] No source maps (`.map` files) shipped to production — they hand attackers your original source code; keep them private or upload them only to your error tracker
 - [ ] Error pages show a generic message, not stack traces or SQL
 - [ ] Logs contain no passwords, tokens, or secrets
 
@@ -57,6 +58,7 @@ Tick each box only after you've *verified* it, not just changed code. Written fo
 - [ ] Lockfile committed; frozen installs; dependency audit reviewed; update automation on
 - [ ] Every AI-suggested package verified as real and intended before install
 - [ ] MFA/passkeys available (required for admins where possible); breached passwords rejected
+- [ ] No default credentials anywhere — every admin, database, dashboard, and demo account password that shipped with a tool or template has been changed
 - [ ] **Login attempts limited:** repeated wrong passwords trigger per-account wait/lock + CAPTCHA/challenge, owner gets an alert, success resets the counter, and shared-IP users are not unfairly blocked (verify by failing a test login repeatedly)
 - [ ] Reset tokens are hashed, expiring, and single-use
 - [ ] No account enumeration in login/signup/reset responses
